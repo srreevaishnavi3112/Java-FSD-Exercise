@@ -1,0 +1,23 @@
+# Build output
+target/
+build/
+*.class
+*.jar
+*.war
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.sts4/
+# OS / logs / env
+.DS_Store
+Thumbs.db
+*.log
+.env
+# H2 database files
+*.mv.db
+*.trace.db

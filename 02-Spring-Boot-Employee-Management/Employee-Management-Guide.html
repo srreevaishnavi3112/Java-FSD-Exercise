@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Management Guide</title>
+<style>
+:root{--bg:#fff;--fg:#1a2433;--card:#f3f6fb;--accent:#1c3a6b;--code:#0f1b2d;--codefg:#e6edf7}
+@media (prefers-color-scheme:dark){:root{--bg:#10151d;--fg:#e4e9f1;--card:#18202c;--accent:#7fa8e8;--code:#0a0e14}}
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--fg);max-width:880px;margin:0 auto;padding:24px;line-height:1.6}
+h1,h2{color:var(--accent)} .card{background:var(--card);border-radius:10px;padding:14px 18px;margin:14px 0}
+pre{background:var(--code);color:var(--codefg);padding:14px;border-radius:8px;overflow-x:auto;font-size:.88rem}
+table{border-collapse:collapse;width:100%} th,td{border:1px solid #8884;padding:8px;text-align:left} th{background:var(--card)}
+code{font-family:Consolas,monospace}
+</style></head><body>
+<h1>Employee Management Guide</h1>
+<p>Spring Boot 3 · Java 17 · Spring Data JPA · H2 in-memory database · Bean Validation</p>
+
+<h2>1. Architecture</h2>
+<div class="card"><b>Controller</b> (HTTP, validation) → <b>Service</b> (business rules, DTO mapping) → <b>Repository</b> (JPA) → <b>H2 DB</b>.
+Errors are handled centrally by a <code>@RestControllerAdvice</code> (<code>GlobalExceptionHandler</code>).</div>
+
+<h2>2. Packages</h2>
+<table><tr><th>Package</th><th>Purpose</th></tr>
+<tr><td>model</td><td>JPA entity <code>Employee</code></td></tr>
+<tr><td>dto</td><td>Request / response records (entity is never exposed directly)</td></tr>
+<tr><td>repository</td><td>Spring Data JPA interface</td></tr>
+<tr><td>service</td><td>CRUD logic, duplicate-email check</td></tr>
+<tr><td>controller</td><td>REST endpoints under <code>/api/employees</code></td></tr>
+<tr><td>config</td><td>CORS configuration</td></tr>
+<tr><td>exception</td><td>Custom exceptions + global handler</td></tr></table>
+
+<h2>3. Run the project</h2>
+<pre>mvn spring-boot:run          # starts on http://localhost:8080
+mvn test                     # runs the MockMvc tests</pre>
+<p>H2 console: <code>http://localhost:8080/h2-console</code> (JDBC URL is in <code>application.properties</code>, user <code>sa</code>, empty password).</p>
+
+<h2>4. REST API</h2>
+<table><tr><th>Method</th><th>URL</th><th>Description</th><th>Success</th></tr>
+<tr><td>POST</td><td>/api/employees</td><td>Create</td><td>201</td></tr>
+<tr><td>GET</td><td>/api/employees</td><td>List all (optional filter: <code>?department=IT</code>)</td><td>200</td></tr>
+<tr><td>GET</td><td>/api/employees/{id}</td><td>Get one</td><td>200 / 404</td></tr>
+<tr><td>PUT</td><td>/api/employees/{id}</td><td>Update</td><td>200 / 404 / 409</td></tr>
+<tr><td>DELETE</td><td>/api/employees/{id}</td><td>Delete</td><td>204 / 404</td></tr></table>
+
+<h2>5. Sample request</h2>
+<pre>curl -X POST http://localhost:8080/api/employees -H "Content-Type: application/json" -d '{"name":"Asha","email":"asha@example.com","department":"IT","designation":"Developer","salary":55000,"joiningDate":"2024-06-01"}'</pre>
+
+<h2>6. Error format</h2>
+<pre>{ "status": 400, "message": "Validation failed",
+  "errors": { "email": "Email must be valid" }, "timestamp": "..." }</pre>
+<p>400 = validation failed · 404 = not found · 409 = duplicate email · 500 = unexpected error.</p>
+</body></html>
